@@ -5,6 +5,10 @@ import flash from "../../assets/images/flash.svg";
 import secure from "../../assets/images/secure.svg";
 import setting from "../../assets/images/setting.svg";
 import WhyChooseCard from "../../components/WhyChooseCard";
+import PostCrad from "../../components/PostCrad";
+
+//icons
+// import { FaArrowRight } from "react-icons/fa";
 
 const features = [
   {
@@ -83,6 +87,29 @@ function HomePage() {
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {features.map((item) => (
               <WhyChooseCard key={item.title} {...item} />
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-0">
+              <h2 className="text-3xl font-bold text-slate-900">
+                Latest Posts
+              </h2>
+              <p className="mx-auto mt-0.5 max-w-md text-sm text-slate-500">
+                Check out our most recent articles
+              </p>
+            </div>
+            <div className="flex">
+              <button>View All</button>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {features.map((item) => (
+              <PostCrad key={item.title} {...item} />
             ))}
           </div>
         </div>
