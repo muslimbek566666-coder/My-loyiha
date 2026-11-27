@@ -1,7 +1,67 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import PostCard from "../../components/postCrad";
+
+const API_BASE = "https://blogify-oquvchi.vercel.app/api";
+const CATEGORIES = ["All", "Technology", "Productivity", "Design"];
 
 function PostsPage() {
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch(`${API_BASE}/posts`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Postlarni yuklab bo‘lmadi");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.posts || data.data || [];
+        setPosts(list);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError("Ma'lumotlarni olishda xatolik yuz berdi.");
+        setLoading(false);
+      });
+  }, []);
+
+  const filteredPosts = posts.filter((post) => {
+    const query = search.trim().toLowerCase();
+    const categoryName = (
+      typeof post.category === "object"
+        ? post.category?.name || ""
+        : post.category || ""
+    ).trim();
+
+    const matchesCategory =
+      selectedCategory === "All" ||
+      categoryName.toLowerCase() === selectedCategory.toLowerCase();
+
+    if (!matchesCategory) return false;
+    if (!query) return true;
+
+    const title = (post.title || "").toLowerCase();
+    const text = (
+      post.description ||
+      post.excerpt ||
+      post.content ||
+      ""
+    ).toLowerCase();
+
+    return (
+      title.includes(query) ||
+      text.includes(query) ||
+      categoryName.toLowerCase().includes(query)
+    );
+  });
+
+  const visiblePosts = filteredPosts.slice(0, 6);
 
   return (
     <>
@@ -36,7 +96,51 @@ function PostsPage() {
         </div>
       </section>
 
-      {/* post kartalari keyingi qadamda şu yerğa qöşiladi */}
+      <section className="bg-white py-12">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-6">
+            {CATEGORIES.map((category) => {
+              const isActive = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`text-sm font-medium transition ${
+                    isActive
+                      ? "font-semibold text-indigo-600 underline underline-offset-8"
+                      : "text-slate-400 hover:text-slate-700"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+
+          {loading ? (
+            <p className="text-center text-sm text-slate-500">Yuklanmoqda...</p>
+          ) : error ? (
+            <p className="text-center text-sm text-red-500">{error}</p>
+          ) : visiblePosts.length === 0 ? (
+            <p className="text-center text-sm text-slate-500">
+              Hech qanday post topilmadi.
+            </p>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visiblePosts.map((post) => (
+                <PostCard
+                  key={post.id || post._id}
+                  post={post}
+                  image={post.image}
+                  title={post.title}
+                  description={post.description || post.content}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </>
   );
 }
