@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import PostCard from "../../components/postCrad";
+import PostCard from "../../components/PostCrad";
 
 const API_BASE = "https://blogify-oquvchi.vercel.app/api";
 const CATEGORIES = ["All", "Technology", "Productivity", "Design"];

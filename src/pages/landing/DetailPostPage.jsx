@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import PostCard from "../../components/postCrad";
+import PostCard from "../../components/PostCrad";
 
 const API_BASE = "https://blogify-oquvchi.vercel.app/api";
 const API_ORIGIN = "https://blogify-oquvchi.vercel.app";
